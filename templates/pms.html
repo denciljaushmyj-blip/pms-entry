@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PMS Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C2185B;
+            --primary-dark: #9E1149;
+            --bg: #F5F1F3;
+            --card: #ffffff;
+            --border: #E7DDE2;
+            --text: #1A0D14;
+            --muted: #9C7A87;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            margin: auto;
+            padding: 30px 16px;
+        }
+
+        .logo {
+            width: 56px; height: 56px;
+            background: var(--primary);
+            border-radius: 16px;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 24px;
+            box-shadow: 0 6px 20px rgba(194, 24, 91, 0.4);
+        }
+
+        .brand {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            color: var(--primary);
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            background: #F5F1F3;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            gap: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* FORM */
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .input-box { position: relative; }
+
+        .input-box span {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 12px 12px 35px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.1);
+        }
+
+        /* Input states from availability check */
+        input.input-ok  { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.1); }
+        input.input-err { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+
+        .row { display: flex; gap: 10px; }
+        .row .field { flex: 1; }
+
+        /* AVAILABILITY ALERT */
+        .avail-alert {
+            display: none;
+            margin-top: -10px;
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            animation: fadeIn 0.25s ease;
+        }
+        .avail-alert.checking {
+            display: flex; align-items: center; gap: 8px;
+            background: #fefce8;
+            border: 1px solid #fde047;
+            color: #854d0e;
+        }
+        .avail-alert.success {
+            display: flex; align-items: center; gap: 8px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #15803d;
+        }
+        .avail-alert.error {
+            display: flex; align-items: center; gap: 8px;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 14px; height: 14px;
+            border: 2px solid #fbbf24;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* SUBMIT BUTTON */
+        button[type=submit] {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.2s, opacity 0.2s;
+            margin-top: 4px;
+        }
+        button[type=submit]:hover:not(:disabled) { background: var(--primary-dark); }
+        button[type=submit]:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: var(--primary);
+        }
+
+        /* SUCCESS TOAST */
+        #booking-toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #15803d;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.35s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        /* ERROR BANNER (server-side errors from Jinja) */
+        .server-error {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="logo">◉</div>
+    <div class="brand">VIBE MUNNAR</div>
+    <div class="sub">RESORT & SPA · PROPERTY MANAGEMENT</div>
+
+    <div class="card">
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('single', this)">🧳 Single Booking</button>
+            <button class="tab" onclick="switchTab('group', this)">👥 Group Booking</button>
+        </div>
+
+        <!-- SERVER-SIDE ERROR (Jinja2) -->
+        {% if error %}
+        <div class="server-error">⛔ {{ error }}</div>
+        {% endif %}
+
+        <!-- ══════════════════════════════════════ -->
+        <!--           SINGLE BOOKING              -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="single" class="panel active">
+            <form id="single-form" action="/pms/add-guest" method="post">
+
+                <div class="field">
+                    <label>ROOM NO</label>
+                    <div class="input-box">
+                        <span>🏨</span>
+                        <input type="number" name="room_no" id="s-room" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>GUEST NAME</label>
+                    <div class="input-box">
+                        <span>👤</span>
+                        <input type="text" name="guest_name" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>CHECK-IN</label>
+                        <div class="input-box">
+                            <span>📅</span>
+                            <input type="date" name="check_in" id="s-checkin" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>CHECK-OUT</label>
+                        <div class="input-box">
+                            <span>📅</span>
+                            <input type="date" name="check_out" id="s-checkout" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Availability alert for single booking -->
+                <div class="avail-alert" id="single-alert"></div>
+
+                <div class="field">
+                    <label>MEAL PLAN</label>
+                    <div class="input-box">
+                        <span>🍽</span>
+                        <select name="meal_plan" required>
+                            <option value="">Select Meal Plan</option>
+                            <option value="AI">AI</option>
+                            <option value="AP">AP</option>
+                            <option value="MAP">MAP</option>
+                            <option value="CP">CP</option>
+                            <option value="EP">EP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="single-submit">✦ Save Guest</button>
+            </form>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!--           GROUP BOOKING               -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="group" class="panel">
+            <form id="group-form" action="/pms/add_group_booking" method="POST">
+
+                <div class="field">
+                    <label>GROUP NAME</label>
+                    <div class="input-box">
+                        <span>👥</span>
+                        <input type="text" name="group_name" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>ROOM NUMBERS</label>
+                    <div class="input-box">
+                        <span>🏨</span>
+                        <input type="text" name="rooms" id="g-rooms" placeholder="101, 102, 103" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>CHECK-IN</label>
+                        <div class="input-box">
+                            <span>📅</span>
+                            <input type="date" name="check_in" id="g-checkin" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>CHECK-OUT</label>
+                        <div class="input-box">
+                            <span>📅</span>
+                            <input type="date" name="check_out" id="g-checkout" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Availability alert for group booking -->
+                <div class="avail-alert" id="group-alert"></div>
+
+                <div class="field">
+                    <label>MEAL PLAN</label>
+                    <select name="meal_plan" required>
+                        <option value="">Select Meal Plan</option>
+                        <option value="AI">AI</option>
+                        <option value="AP">AP</option>
+                        <option value="MAP">MAP</option>
+                        <option value="CP">CP</option>
+                        <option value="EP">EP</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="group-submit">✦ Save Group Booking</button>
+            </form>
+        </div>
+
+    </div><!-- /card -->
+</div><!-- /container -->
+
+<!-- Success Toast -->
+<div id="booking-toast">✅ Booking saved successfully!</div>
+
+<script>
+    /* ── Tab Switcher ── */
+    function switchTab(id, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    /* ══════════════════════════════════════════════
+       REAL-TIME AVAILABILITY CHECK — SINGLE BOOKING
+       ══════════════════════════════════════════════ */
+    (function () {
+        const roomEl    = document.getElementById('s-room');
+        const checkInEl = document.getElementById('s-checkin');
+        const checkOutEl= document.getElementById('s-checkout');
+        const alertBox  = document.getElementById('single-alert');
+        const submitBtn = document.getElementById('single-submit');
+
+        let timer = null;
+
+        function setAlert(type, icon, msg) {
+            alertBox.className = 'avail-alert ' + type;
+            alertBox.innerHTML = (type === 'checking')
+                ? `<div class="spinner"></div><span>${msg}</span>`
+                : `<span>${icon}</span><span>${msg}</span>`;
+        }
+
+        function clearAlert() {
+            alertBox.className = 'avail-alert';
+            alertBox.innerHTML = '';
+            [roomEl, checkInEl, checkOutEl].forEach(el => {
+                el.classList.remove('input-ok', 'input-err');
+            });
+            submitBtn.disabled = false;
+        }
+
+        async function check() {
+            const room    = roomEl.value.trim();
+            const checkIn = checkInEl.value;
+            const checkOut= checkOutEl.value;
+
+            if (!room || !checkIn || !checkOut) { clearAlert(); return; }
+
+            setAlert('checking', '', 'Checking availability…');
+            submitBtn.disabled = true;
+
+            try {
+                const res  = await fetch(
+                    `/pms/check-availability?room_no=${encodeURIComponent(room)}&check_in=${checkIn}&check_out=${checkOut}`
+                );
+                const data = await res.json();
+
+                if (data.available === true) {
+                    setAlert('success', '✅', data.reason || 'Room is available!');
+                    [roomEl, checkInEl, checkOutEl].forEach(el => {
+                        el.classList.remove('input-err'); el.classList.add('input-ok');
+                    });
+                    submitBtn.disabled = false;
+                } else {
+                    setAlert('error', '⛔', data.reason || 'Room not available.');
+                    [roomEl, checkInEl, checkOutEl].forEach(el => {
+                        el.classList.remove('input-ok'); el.classList.add('input-err');
+                    });
+                    submitBtn.disabled = true;
+                }
+            } catch (e) {
+                clearAlert();
+                console.error('Availability check failed:', e);
+            }
+        }
+
+        function debounced() {
+            clearTimeout(timer);
+            timer = setTimeout(check, 450);
+        }
+
+        [roomEl, checkInEl, checkOutEl].forEach(el => {
+            el.addEventListener('change', debounced);
+            el.addEventListener('input',  debounced);
+        });
+    })();
+
+    /* ══════════════════════════════════════════════
+       REAL-TIME AVAILABILITY CHECK — GROUP BOOKING
+       (checks each room one by one)
+       ══════════════════════════════════════════════ */
+    (function () {
+        const roomsEl   = document.getElementById('g-rooms');
+        const checkInEl = document.getElementById('g-checkin');
+        const checkOutEl= document.getElementById('g-checkout');
+        const alertBox  = document.getElementById('group-alert');
+        const submitBtn = document.getElementById('group-submit');
+
+        let timer = null;
+
+        function setAlert(type, icon, msg) {
+            alertBox.className = 'avail-alert ' + type;
+            alertBox.innerHTML = (type === 'checking')
+                ? `<div class="spinner"></div><span>${msg}</span>`
+                : `<span>${icon}</span><span>${msg}</span>`;
+        }
+
+        function clearAlert() {
+            alertBox.className = 'avail-alert';
+            alertBox.innerHTML = '';
+            submitBtn.disabled = false;
+        }
+
+        async function check() {
+            const rooms   = roomsEl.value.split(',').map(r => r.trim()).filter(Boolean);
+            const checkIn = checkInEl.value;
+            const checkOut= checkOutEl.value;
+
+            if (!rooms.length || !checkIn || !checkOut) { clearAlert(); return; }
+
+            setAlert('checking', '', `Checking ${rooms.length} room(s)…`);
+            submitBtn.disabled = true;
+
+            for (const room of rooms) {
+                if (!/^\d+$/.test(room)) {
+                    setAlert('error', '⚠️', `"${room}" is not a valid room number.`);
+                    submitBtn.disabled = true;
+                    return;
+                }
+                try {
+                    const res  = await fetch(
+                        `/pms/check-availability?room_no=${encodeURIComponent(room)}&check_in=${checkIn}&check_out=${checkOut}`
+                    );
+                    const data = await res.json();
+                    if (data.available === false) {
+                        setAlert('error', '⛔', data.reason || `Room ${room} not available.`);
+                        submitBtn.disabled = true;
+                        return;
+                    }
+                } catch (e) {
+                    clearAlert();
+                    console.error('Group availability check failed:', e);
+                    return;
+                }
+            }
+
+            setAlert('success', '✅', `All ${rooms.length} room(s) are available!`);
+            submitBtn.disabled = false;
+        }
+
+        function debounced() {
+            clearTimeout(timer);
+            timer = setTimeout(check, 500);
+        }
+
+        [roomsEl, checkInEl, checkOutEl].forEach(el => {
+            el.addEventListener('change', debounced);
+            el.addEventListener('input',  debounced);
+        });
+    })();
+
+    /* ══════════════════════════════════════════════
+       SUCCESS TOAST — shows when ?booked=1 in URL
+       ══════════════════════════════════════════════ */
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('booked') === '1') {
+            const toast = document.getElementById('booking-toast');
+            toast.style.display = 'flex';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+            history.replaceState(null, '', window.location.pathname);
+        }
+    })();
+</script>
+</body>
+</html>
